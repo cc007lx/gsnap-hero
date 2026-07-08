@@ -1,0 +1,6 @@
+# Not needed by the live site — keeps the deployment lean
+.claude
+_ds
+Hero.dc.html
+support.js
+assets/mars.png

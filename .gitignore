@@ -1,0 +1,12 @@
+# local dev tooling (PowerShell static server)
+.claude/
+
+# unused 7 MB render kept locally, not committed
+assets/mars.png
+
+# verification/scratch artifacts
+_verify.jpg
+
+# OS junk
+.DS_Store
+Thumbs.db

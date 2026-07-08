@@ -1,0 +1,63 @@
+/* Shared frame for preview cards. Each card is a single 700px-wide tile.
+   The asset name renders OUTSIDE the card by the host, so we keep the
+   card itself minimal. */
+
+@import url('../colors_and_type.css');
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--off-white);
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.card {
+  width: 700px;
+  background: var(--white);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.card.dark {
+  background: var(--navy);
+  color: var(--white);
+}
+.card.night {
+  background: var(--night);
+  color: var(--white);
+}
+.card.muted {
+  background: var(--off-white);
+}
+
+.row { display: flex; }
+.col { display: flex; flex-direction: column; }
+.gap-xs   { gap: 4px; }
+.gap-sm   { gap: 8px; }
+.gap-md   { gap: 12px; }
+.gap-base { gap: 16px; }
+.gap-lg   { gap: 24px; }
+.gap-xl   { gap: 32px; }
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dark .eyebrow, .night .eyebrow { color: rgba(255,255,255,0.6); }
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0;
+}

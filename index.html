@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSNAP — Make Webflow move.</title>
+<!-- Mars surface map: Solar System Scope (CC BY 4.0). Three.js r128 (MIT), vendored locally. -->
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  *{box-sizing:border-box;}
+  body{ color:#fff; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; }
+
+  /* ===================== fixed background (persists across sections) ===================== */
+  .bg{ position:fixed; inset:0; z-index:0; overflow:hidden; }
+  #stars, #mars-gl{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  #stars{ z-index:0; }
+  #mars-gl{ z-index:1; opacity:0; transition:opacity 2s ease; will-change:opacity; }
+  #mars-gl.ready{ opacity:1; }
+
+  .scrim{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+  .scrim-hero{
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.7) 0px, rgba(0,0,0,.30) 74px, rgba(0,0,0,0) 175px),
+      radial-gradient(135% 100% at 70% 38%, rgba(0,0,0,0) 46%, rgba(0,0,0,.30) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0) 66%, rgba(0,0,0,.30) 100%);
+  }
+  .scrim-s2{
+    opacity:0;
+    background:radial-gradient(115% 100% at 50% 48%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.42) 52%, rgba(0,0,0,.52) 100%);
+  }
+
+  /* ===================== sections ===================== */
+  section{ position:relative; z-index:1; min-height:100vh; }
+
+  .hero{
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:34px 56px 64px;
+  }
+
+  .layer{ position:relative; z-index:3; }
+
+  /* ---- nav (Resend-style) ---- */
+  .nav{ position:relative; z-index:3; display:flex; align-items:center; justify-content:space-between;
+        animation:navIn .8s ease .05s both; }
+  .brand{ display:inline-flex; align-items:center; gap:10px; color:#fff; text-decoration:none;
+          font-size:21px; font-weight:800; letter-spacing:-0.02em; }
+  .brand .mark{ width:16px; height:16px; border-radius:5px;
+                background:linear-gradient(135deg,#F5A623 0%,#F26B3A 50%,#F03E1B 100%);
+                box-shadow:0 0 16px rgba(240,80,40,.5); }
+  .nav-center{ position:absolute; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:30px; }
+  .nav-link{ display:inline-flex; align-items:center; gap:5px; cursor:pointer;
+             color:rgba(255,255,255,.70); font-size:15px; font-weight:500; letter-spacing:.004em;
+             text-decoration:none; transition:color .18s ease; text-shadow:0 1px 12px rgba(0,0,0,.5); }
+  .nav-link:hover{ color:#fff; }
+  .nav-link svg{ opacity:.55; transition:transform .2s ease; }
+  .nav-link:hover svg{ transform:translateY(1px); opacity:.9; }
+  .nav-right{ display:flex; align-items:center; gap:22px; }
+  .login{ color:rgba(255,255,255,.82); font-size:15px; font-weight:500; text-decoration:none;
+          transition:color .18s ease; text-shadow:0 1px 12px rgba(0,0,0,.5); }
+  .login:hover{ color:#fff; }
+  .btn-cta{ background:#fff; color:#0a0a0a; font-size:14.5px; font-weight:600; white-space:nowrap;
+            padding:10px 20px; border-radius:10px; text-decoration:none;
+            transition:transform .16s ease, background .2s ease, box-shadow .2s ease; }
+  .btn-cta:hover{ background:#f1f1f1; transform:translateY(-1px); box-shadow:0 8px 26px rgba(0,0,0,.35); }
+
+  /* ---- shared line-mask reveal (roomy clip so tall caps like W aren't shaved) ---- */
+  .ln{ display:block; overflow:hidden; padding-top:.32em; margin-top:-.32em; }
+  .ln > i{ display:block; font-style:normal; transform:translateY(130%); will-change:transform; }
+
+  /* ---- hero headline ---- */
+  h1.headline{
+    margin:0; font-weight:700; line-height:0.92; letter-spacing:-0.03em;
+    font-size:clamp(72px,15.5vw,300px);
+    text-shadow:0 1px 3px rgba(0,0,0,.32);
+  }
+  .headline .ln > i{ animation:lineUp 1s cubic-bezier(.16,1,.3,1) both; }
+  .headline .ln:nth-child(1) > i{ animation-delay:.38s; }
+  .headline .ln:nth-child(2) > i{ animation-delay:.50s; }
+  .headline .ln:nth-child(3) > i{ animation-delay:.62s; }
+
+  .snap{ position:absolute; left:clamp(0px,52vw,1000px); bottom:8%;
+    font-size:clamp(16px,1.8vw,30px); font-weight:400; letter-spacing:0.01em; color:#fff;
+    text-shadow:0 1px 10px rgba(0,0,0,.5);
+    animation:riseBlur .9s cubic-bezier(.16,1,.3,1) .95s both; }
+
+  .lead{ margin:0 0 22px; font-size:clamp(26px,3.4vw,46px); font-weight:400;
+    line-height:1.12; letter-spacing:-0.01em; text-shadow:0 1px 12px rgba(0,0,0,.45);
+    animation:riseBlur 1s cubic-bezier(.16,1,.3,1) 1.02s both; }
+  .sub{ margin:0; font-size:clamp(15px,1.5vw,21px); font-weight:300; line-height:1.45;
+    color:rgba(255,255,255,0.88); max-width:520px; text-shadow:0 1px 10px rgba(0,0,0,.5);
+    animation:riseBlur 1s cubic-bezier(.16,1,.3,1) 1.16s both; }
+
+  /* ===================== section 2: colonizing mars ===================== */
+  .s2{ display:flex; align-items:center; justify-content:center; text-align:center; padding:80px 26px; }
+  .s2-inner{ max-width:760px; }
+  .eyebrow{ font-size:12px; font-weight:700; letter-spacing:3.5px; text-transform:uppercase;
+            color:#F2A24E; margin:0 0 22px; opacity:0; text-shadow:0 1px 10px rgba(0,0,0,.6); }
+  .s2-title{ margin:0; padding-top:.32em; font-weight:700; line-height:0.98; letter-spacing:-0.025em;
+             font-size:clamp(46px,8.2vw,132px); text-shadow:0 2px 16px rgba(0,0,0,.5); }
+  .s2-title .ln{ margin-left:auto; margin-right:auto; }
+  .s2-copy{ margin:26px auto 0; max-width:560px; font-size:clamp(16px,1.8vw,22px); font-weight:300;
+            line-height:1.5; color:rgba(255,255,255,.9); opacity:0; text-shadow:0 1px 12px rgba(0,0,0,.6); }
+
+  /* reveal on scroll-into-view (mirrors the hero treatment, centered layout) */
+  .s2.in-view .s2-title .ln:nth-child(1) > i{ animation:lineUp 1s cubic-bezier(.16,1,.3,1) .12s both; }
+  .s2.in-view .s2-title .ln:nth-child(2) > i{ animation:lineUp 1s cubic-bezier(.16,1,.3,1) .24s both; }
+  .s2.in-view .eyebrow{ animation:riseBlur .9s cubic-bezier(.16,1,.3,1) 0s both; }
+  .s2.in-view .s2-copy{ animation:riseBlur 1s cubic-bezier(.16,1,.3,1) .5s both; }
+
+  /* scroll hint */
+  .scroll-hint{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:4;
+    font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,.55);
+    pointer-events:none; transition:opacity .4s ease; animation:navIn 1s ease 1.6s both; }
+
+  @keyframes navIn   { from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:none;} }
+  @keyframes lineUp  { from{transform:translateY(130%);} to{transform:translateY(0);} }
+  @keyframes riseBlur{ from{opacity:0; transform:translateY(22px); filter:blur(10px);}
+                       to  {opacity:1; transform:none;            filter:blur(0);} }
+
+  @media (max-width:900px){
+    .hero{ padding:22px 26px 40px; }
+    .nav-center, .login{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .nav, .headline .ln > i, .snap, .lead, .sub, .scroll-hint,
+    .s2.in-view .s2-title .ln > i, .s2.in-view .eyebrow, .s2.in-view .s2-copy{ animation:none; }
+    .ln > i{ transform:none; }
+    .snap,.lead,.sub,.eyebrow,.s2-copy{ opacity:1; filter:none; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <canvas id="stars"></canvas>
+  <canvas id="mars-gl"></canvas>
+  <div class="scrim scrim-hero"></div>
+  <div class="scrim scrim-s2"></div>
+</div>
+
+<!-- ===================== section 1: hero ===================== -->
+<section class="hero">
+  <nav class="nav">
+    <a class="brand" href="#"><span class="mark"></span>GSNAP</a>
+    <div class="nav-center">
+      <a class="nav-link" href="#">Features <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="nav-link" href="#">Docs</a>
+      <a class="nav-link" href="#">Resources <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="nav-link" href="#">Pricing</a>
+      <a class="nav-link" href="#">Company <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="nav-right">
+      <a class="login" href="#">Log in</a>
+      <a class="btn-cta" href="#">Free trial</a>
+    </div>
+  </nav>
+
+  <div class="layer" style="position:relative;flex:1;display:flex;align-items:center;">
+    <h1 class="headline">
+      <span class="ln"><i>Make</i></span>
+      <span class="ln"><i>Webflow</i></span>
+      <span class="ln"><i>move.</i></span>
+    </h1>
+    <span class="snap">(… in a SNAP)</span>
+  </div>
+
+  <div class="layer" style="max-width:680px;">
+    <p class="lead">An advanced GSAP GUI for Webflow developers.</p>
+    <p class="sub">GSNAP puts the power of GSAP into the hands of Webflow developers with a Visual Editor.</p>
+  </div>
+</section>
+
+<!-- ===================== section 2: colonizing mars ===================== -->
+<section class="s2" id="s2">
+  <div class="s2-inner">
+    <p class="eyebrow">The Next Frontier</p>
+    <h2 class="s2-title">
+      <span class="ln"><i>Colonizing</i></span>
+      <span class="ln"><i>the red planet.</i></span>
+    </h2>
+    <p class="s2-copy">Humanity's first permanent settlements will rise from rust-red dust — greenhouses, habitats, and launch pads carving a foothold on another world.</p>
+  </div>
+</section>
+
+<div class="scroll-hint">Scroll</div>
+
+<!-- ===================== faint starfield ===================== -->
+<script>
+(function(){
+  var canvas=document.getElementById('stars'), ctx=canvas.getContext('2d'),
+      reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      stars=[], dpr=1, W=0, H=0;
+  function build(){
+    dpr=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight;
+    canvas.width=Math.floor(W*dpr); canvas.height=Math.floor(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    var count=Math.round(Math.min(620,Math.max(160,(W*H)/5200))); stars=[];
+    for(var i=0;i<count;i++){
+      var bright=Math.random()<0.07;
+      stars.push({x:Math.random()*W,y:Math.random()*H,
+        r:bright?(0.9+Math.random()*0.8):(0.25+Math.random()*0.85),
+        base:bright?(0.45+Math.random()*0.4):(0.06+Math.random()*0.32),
+        amp:0.04+Math.random()*0.16, spd:0.4+Math.random()*1.4, ph:Math.random()*6.2832,
+        tint:Math.random()<0.2?(Math.random()<0.5?'255,236,214':'214,226,255'):'255,255,255'});
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){var s=stars[i];
+      var a=reduced?s.base:s.base+s.amp*Math.sin(t*0.001*s.spd+s.ph); if(a<=0)continue;
+      ctx.beginPath(); ctx.fillStyle='rgba('+s.tint+','+a.toFixed(3)+')'; ctx.arc(s.x,s.y,s.r,0,6.2832); ctx.fill();
+      if(s.r>1.05){ctx.beginPath(); ctx.fillStyle='rgba('+s.tint+','+(a*0.12).toFixed(3)+')'; ctx.arc(s.x,s.y,s.r*2.6,0,6.2832); ctx.fill();}
+    }
+    if(!reduced)requestAnimationFrame(draw);
+  }
+  var rsz; window.addEventListener('resize',function(){clearTimeout(rsz);rsz=setTimeout(function(){build();if(reduced)draw(0);},150);});
+  build(); if(reduced)draw(0); else requestAnimationFrame(draw);
+})();
+</script>
+
+<!-- ===================== 3D Mars (scroll-driven: hero -> centered + zoomed) ===================== -->
+<script src="assets/three.min.js"></script>
+<script>
+(function(){
+  if(!window.THREE){ console.warn('Three.js failed to load'); return; }
+  var canvas=document.getElementById('mars-gl'),
+      s2=document.getElementById('s2'),
+      scrimS2=document.querySelector('.scrim-s2'),
+      scrimHero=document.querySelector('.scrim-hero'),
+      hint=document.querySelector('.scroll-hint'),
+      reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // hero state (p=0)  ->  section-2 state (p=1: centered + zoomed in)
+  var HERO={cx:0.30, cy:0.16, rf:0.96}, S2={cx:0.0, cy:0.0, rf:1.5};
+  var FOV=35, CAM_Z=14, SPIN=0.0005, TILT=0.42;
+
+  var renderer=new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:true});
+  renderer.setClearColor(0x000000,0);
+  renderer.outputEncoding=THREE.sRGBEncoding;
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(FOV,1,0.1,100); camera.position.set(0,0,CAM_Z);
+
+  scene.add(new THREE.AmbientLight(0xffffff,0.06));
+  var sun=new THREE.DirectionalLight(0xfff3e8,1.45); sun.position.set(6,2.6,4.5); scene.add(sun);
+
+  var marsAxis=new THREE.Group(); marsAxis.rotation.z=TILT; scene.add(marsAxis);
+  var mars=new THREE.Mesh(new THREE.SphereGeometry(1,96,96),
+    new THREE.MeshStandardMaterial({color:0xffffff, roughness:1.0, metalness:0.0}));
+  marsAxis.add(mars);
+  var mat=mars.material;
+
+  new THREE.TextureLoader().load('assets/mars_color_2k.jpg', function(tex){
+    tex.encoding=THREE.sRGBEncoding; tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    mat.map=tex; mat.bumpMap=tex; mat.bumpScale=0.018; mat.needsUpdate=true;
+    canvas.classList.add('ready');
+  }, undefined, function(){ canvas.classList.add('ready'); });
+
+  var atmos=new THREE.Mesh(new THREE.SphereGeometry(1,96,96),
+    new THREE.ShaderMaterial({
+      transparent:true, blending:THREE.AdditiveBlending, side:THREE.BackSide, depthWrite:false,
+      uniforms:{ glow:{value:new THREE.Color(0xff5e30)}, power:{value:4.2}, scale:{value:0.58} },
+      vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform vec3 glow;uniform float power;uniform float scale;varying vec3 vN;void main(){float i=pow(scale-dot(vN,vec3(0.0,0.0,1.0)),power);i=clamp(i,0.0,1.0);gl_FragColor=vec4(glow,1.0)*i;}'
+    }));
+  marsAxis.add(atmos);
+
+  var halfH=1, halfW=1;
+  function layout(){
+    var W=window.innerWidth, H=window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H; camera.updateProjectionMatrix();
+    halfH=Math.tan(FOV*Math.PI/360)*CAM_Z; halfW=halfH*camera.aspect;
+  }
+
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function smooth(t){ return t*t*(3-2*t); }
+
+  // scroll progress: 0 while hero fills the screen, 1 once section-2 is aligned to the top
+  function progress(){
+    if(!s2) return 0;
+    var top=s2.getBoundingClientRect().top, H=window.innerHeight;
+    return clamp((H-top)/H, 0, 1);
+  }
+
+  // current (eased) planet state, lerped toward the scroll target each frame
+  var cx=HERO.cx, cy=HERO.cy, rf=HERO.rf, revealed=false;
+  function apply(){
+    var r=rf*Math.min(halfH, halfW*1.25);
+    mars.scale.setScalar(r); atmos.scale.setScalar(r*1.13);
+    marsAxis.position.set(cx*halfW, cy*halfH, 0);
+  }
+  function step(smoothing){
+    var p=progress(), e=smooth(p);
+    var tx=HERO.cx+(S2.cx-HERO.cx)*e, ty=HERO.cy+(S2.cy-HERO.cy)*e, tr=HERO.rf+(S2.rf-HERO.rf)*e;
+    cx+=(tx-cx)*smoothing; cy+=(ty-cy)*smoothing; rf+=(tr-rf)*smoothing;
+    apply();
+    if(scrimS2) scrimS2.style.opacity=(e*e).toFixed(3);
+    if(scrimHero) scrimHero.style.opacity=(1-0.8*e).toFixed(3);
+    if(hint) hint.style.opacity=(1-Math.min(1,p*3)).toFixed(3);
+  }
+
+  function frame(){ mars.rotation.y+=SPIN; step(0.12); renderer.render(scene,camera); requestAnimationFrame(frame); }
+
+  window.addEventListener('resize',function(){ layout(); if(reduced){ cx=HERO.cx;cy=HERO.cy;rf=HERO.rf; step(1); renderer.render(scene,camera);} });
+  layout();
+  if(reduced){
+    window.addEventListener('scroll',function(){ step(1); renderer.render(scene,camera); },{passive:true});
+    step(1); renderer.render(scene,camera);
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  // reveal section-2 copy when it scrolls into view (mirrors the hero reveal, centered)
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){
+      en.forEach(function(e){ if(e.isIntersecting && e.intersectionRatio>=0.5){ s2.classList.add('in-view'); io.disconnect(); } });
+    },{threshold:[0,0.5]});
+    io.observe(s2);
+  } else { s2.classList.add('in-view'); }
+})();
+</script>
+</body>
+</html>

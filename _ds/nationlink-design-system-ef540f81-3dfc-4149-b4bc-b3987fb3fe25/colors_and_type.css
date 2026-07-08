@@ -1,0 +1,175 @@
+/* ============================================================
+   Nationlink Design System — Colors & Typography
+   v1.1 · May 2026
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* ---------- Primary palette ----------
+     Note: --navy was corrected to #2E487B after sampling the actual logo
+     PNG. The brand-doc spec was #2B4B8E; the artwork is slightly deeper
+     and more desaturated. Both are legal; production uses #2E487B. */
+  --navy:        #2E487B;  /* Wordmark; dominant UI (sampled from logo) */
+  --navy-spec:   #2B4B8E;  /* Doc-spec value, kept for reference */
+  --navy-deep:   #1A3166;  /* Dark panels; hover */
+  --night:       #141a29;  /* Darkest bg; footers */
+  --white:       #FFFFFF;  /* Content bg; text on dark */
+
+  /* ---------- Accent palette ---------- */
+  --flame:       #F03E1B;  /* Primary CTA accent (1–2 max per view) */
+  --coral:       #F26B3A;  /* Mid-gradient stop, secondary highlights */
+  --amber:       #F5A623;  /* Gradient base, taglines on dark */
+  --off-white:   #F5F6FA;  /* Card/panel bg on light */
+
+  /* ---------- Neutrals / text ---------- */
+  --ink:         #202C4B;  /* Body text on light */
+  --muted:       #8A96B4;  /* Captions, labels, metadata */
+
+  /* ---------- Brand gradient (warm sweep) ----------
+     Direction: left-to-right OR bottom-to-top. Order is fixed:
+     Amber → Coral → Flame. Never reverse, never on text,
+     never as full-bleed background. */
+  --grad-warm:        linear-gradient(90deg, #F5A623 0%, #F26B3A 50%, #F03E1B 100%); /* @kind color */
+  --grad-warm-vert:   linear-gradient(0deg,  #F5A623 0%, #F26B3A 50%, #F03E1B 100%); /* @kind color */
+
+  /* ---------- Semantic surface tokens ---------- */
+  --bg:              var(--white);
+  --bg-muted:        var(--off-white);
+  --bg-dark:         var(--navy);
+  --bg-darker:       var(--navy-deep);
+  --bg-darkest:      var(--night);
+
+  --fg:              var(--ink);
+  --fg-muted:        var(--muted);
+  --fg-on-dark:      var(--white);
+  --fg-amber-on-dark:var(--amber);   /* taglines on dark */
+
+  --border:          rgba(43, 75, 142, 0.12);
+  --border-strong:   rgba(43, 75, 142, 0.24);
+
+  /* ---------- Typography families ---------- */
+  --font-display: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-body:    'Poppins', system-ui, -apple-system, sans-serif;
+  /* Adobe Bengali — regional only, never primary UI */
+
+  /* ---------- Type scale (px) ---------- */
+  --fs-display:  44px;   /* Nunito Black, ALL CAPS, tracking -1px */
+  --fs-h1:       30px;   /* Nunito ExtraBold */
+  --fs-h2:       22px;   /* Nunito Bold */
+  --fs-h3:       16px;   /* Nunito Bold */
+  --fs-body:     14px;   /* Poppins Regular, leading 1.7 */
+  --fs-caption:  12px;   /* Poppins Light */
+  --fs-eyebrow:  10px;   /* Nunito ExtraBold, 3px tracking, ALL CAPS */
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-xs:   4px;
+  --space-sm:   8px;
+  --space-md:   12px;
+  --space-base: 16px;
+  --space-lg:   24px;   /* component internal padding */
+  --space-xl:   32px;   /* between cards in a grid */
+  --space-2xl:  48px;   /* section separation */
+  --space-3xl:  64px;   /* major layout breaks, hero padding */
+
+  /* ---------- Border radius ---------- */
+  --r-sm:   4px;   /* buttons, badges, icon containers, inputs */
+  --r-md:   8px;   /* cards, panels, modals */
+  --r-lg:   12px;  /* large feature cards, dialogs */
+  --r-pill: 999px; /* tags, status pills (sparing) */
+
+  /* ---------- Shadows (navy-tinted) ---------- */
+  --shadow-sm: 0 1px 4px  rgba(43, 75, 142, 0.08);
+  --shadow-md: 0 4px 16px rgba(43, 75, 142, 0.12);
+  --shadow-lg: 0 8px 32px rgba(43, 75, 142, 0.16);
+
+  /* ---------- Motion ---------- */
+  --motion-instant:   0ms;   /* @kind other */
+  --motion-fast:      150ms; /* @kind other */
+  --motion-base:      250ms; /* @kind other */
+  --motion-moderate:  350ms; /* @kind other */
+  --motion-slow:      500ms; /* @kind other */
+
+  --ease-out:        cubic-bezier(0.2, 0.7, 0.2, 1);  /* @kind other */
+  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);    /* @kind other */
+  --ease-soft-land:  cubic-bezier(0.16, 1, 0.3, 1);   /* @kind other */
+
+  /* ---------- Iconography ---------- */
+  --icon-stroke:    1.75px;   /* 1.5–2px at 24px canvas */
+  --icon-xs:        16px;
+  --icon-sm:        20px;
+  --icon-md:        24px;
+  --icon-lg:        32px;
+}
+
+/* ============================================================
+   Semantic typography helpers
+   ============================================================ */
+
+.nl-display {
+  font-family: var(--font-display);
+  font-weight: 900;            /* Black */
+  font-size: var(--fs-display);
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--fg);
+}
+
+.nl-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;            /* ExtraBold */
+  font-size: var(--fs-h1);
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  color: var(--fg);
+}
+
+.nl-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;            /* Bold */
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+.nl-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+.nl-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.nl-caption {
+  font-family: var(--font-body);
+  font-weight: 300;            /* Light */
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.nl-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.nl-tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);   /* tagline default colour on dark */
+}

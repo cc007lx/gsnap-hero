@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  html,body{margin:0;padding:0;}
+  @font-face{font-family:'__none';src:local('Arial');}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;background:#000;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:48px 56px 64px;box-sizing:border-box;overflow:hidden;">
+
+  <!-- top bar -->
+  <div style="display:flex;justify-content:flex-end;align-items:flex-start;">
+    <div style="border:1.5px solid #fff;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:700;letter-spacing:1px;">FREE TRIAL</div>
+  </div>
+
+  <!-- headline -->
+  <div style="position:relative;flex:1;display:flex;align-items:center;">
+    <h1 style="margin:0;font-weight:700;line-height:0.92;letter-spacing:-0.03em;font-size:clamp(72px,15.5vw,300px);">Make<br>Webflow<br>move.</h1>
+    <span style="position:absolute;left:clamp(0px,52vw,1000px);bottom:8%;font-size:clamp(16px,1.8vw,30px);font-weight:400;letter-spacing:0.01em;color:#fff;">(… in a SNAP)</span>
+  </div>
+
+  <!-- footer copy -->
+  <div style="max-width:680px;">
+    <p style="margin:0 0 22px;font-size:clamp(26px,3.4vw,46px);font-weight:400;line-height:1.12;letter-spacing:-0.01em;">An advanced GSAP GUI for Webflow developers.</p>
+    <p style="margin:0;font-size:clamp(15px,1.5vw,21px);font-weight:300;line-height:1.45;color:rgba(255,255,255,0.82);max-width:520px;">GSNAP puts the power of GSAP into the hands of Webflow developers with a Visual Editor.</p>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
